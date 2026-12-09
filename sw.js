@@ -1,4 +1,4 @@
-const CACHE_NAME = 'benzculator-v1';
+const CACHE_NAME = 'benzculator-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -23,8 +23,19 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-First: scarica sempre gli aggiornamenti se c'è connessione, fallback offline se assente
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
