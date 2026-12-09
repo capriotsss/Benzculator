@@ -496,17 +496,18 @@ body {
   color: var(--accent);
 }
 
-/* Uniform, Harmonic Numeric Input Pills across all rows */
+/* Uniform, Harmonic Numeric Input Pills across all rows (Centered values) */
 .input-wrapper {
   display: inline-flex;
   align-items: baseline;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 5px;
   width: 126px;
   flex-shrink: 0;
   background: var(--bg-control);
-  padding: 8px 11px;
+  padding: 8px 10px;
   border-radius: var(--radius-control);
+  cursor: text;
   transition: background-color 120ms ease, box-shadow 120ms ease;
 }
 
@@ -519,7 +520,7 @@ body {
 }
 
 .input-wrapper input {
-  width: 100%;
+  width: 48px;
   min-width: 0;
   border: none;
   background: transparent;
@@ -527,7 +528,7 @@ body {
   font-size: 1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: center;
   color: var(--label-primary);
   outline: none;
 }

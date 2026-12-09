@@ -355,6 +355,13 @@
     calculateAndRender();
   });
 
+  document.querySelectorAll('.input-wrapper').forEach((wrapper) => {
+    wrapper.addEventListener('click', (e) => {
+      const input = wrapper.querySelector('input');
+      if (input && e.target !== input) input.focus();
+    });
+  });
+
   // Initialize
   updateModeUI(state.mode);
   calculateAndRender();
