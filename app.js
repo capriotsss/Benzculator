@@ -1,15 +1,17 @@
 (() => {
-  const STORAGE_KEY = 'benzina_its_state_v2';
+  const STORAGE_KEY = 'benzculator_state_v1';
+  const SNAP_CENTER = 50;
+  const SNAP_RADIUS = 3; // Magnetic zone: 47%..53% snaps cleanly to 50%
 
   const defaultState = {
     mode: 'roundtrip', // 'oneway' | 'roundtrip'
     outboundDistance: '22',
     returnDistance: '22',
-    returnSynced: true, // Syncs return to outbound until user manually edits return
+    returnSynced: true,
     days: 15,
     consumption: '5,5',
     price: '1,789',
-    partnerPct: 50
+    ownerPct: 50 // Slider represents "Tu" (left side); Partner = 100 - ownerPct
   };
 
   // Element references
@@ -30,6 +32,7 @@
   const priceInput = document.getElementById('priceInput');
 
   const splitSlider = document.getElementById('splitSlider');
+  const centerNotch = document.getElementById('centerNotch');
   const resetSplitBtn = document.getElementById('resetSplitBtn');
 
   // Output elements
@@ -43,7 +46,7 @@
   const ownerPctLabelEl = document.getElementById('ownerPctLabel');
   const ownerShareAmountEl = document.getElementById('ownerShareAmount');
 
-  // Italian number formatters
+  // Formatters
   const fmtCurrency = new Intl.NumberFormat('it-IT', {
     style: 'currency',
     currency: 'EUR',
@@ -70,16 +73,25 @@
     return Number.isFinite(num) && num >= 0 ? num : 0;
   }
 
+  // Format fuel price strictly with 3 decimal digits (e.g. "1,8" -> "1,800")
+  function formatFuelPriceThreeDecimals(raw) {
+    const num = parseLocaleNumber(raw);
+    return num.toFixed(3).replace('.', ',');
+  }
+
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      return saved ? { ...defaultState, ...saved } : { ...defaultState };
+      const merged = saved ? { ...defaultState, ...saved } : { ...defaultState };
+      merged.price = formatFuelPriceThreeDecimals(merged.price);
+      return merged;
     } catch {
       return { ...defaultState };
     }
   }
 
   let state = loadState();
+  let wasSnapped = state.ownerPct === SNAP_CENTER;
 
   function saveState() {
     try {
@@ -87,6 +99,16 @@
     } catch {
       // Ignore storage quota errors
     }
+  }
+
+  function triggerSnapFeedback() {
+    if (navigator.vibrate) {
+      navigator.vibrate(12);
+    }
+    splitBadgeEl.classList.remove('is-snapped');
+    void splitBadgeEl.offsetWidth;
+    splitBadgeEl.classList.add('is-snapped');
+    setTimeout(() => splitBadgeEl.classList.remove('is-snapped'), 220);
   }
 
   function updateModeUI(mode) {
@@ -100,7 +122,6 @@
     btnRoundTrip.classList.toggle('is-active', !isOneWay);
     btnRoundTrip.setAttribute('aria-checked', String(!isOneWay));
 
-    // Collapse or expand Return Distance row smoothly
     returnRowWrapper.classList.toggle('is-collapsed', isOneWay);
     returnRowWrapper.setAttribute('aria-hidden', String(isOneWay));
     returnInput.tabIndex = isOneWay ? -1 : 0;
@@ -111,9 +132,13 @@
       : "Chilometri percorsi all'andata";
   }
 
-  function updateSliderTrackFill() {
-    const pct = state.partnerPct;
-    splitSlider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, var(--bg-control) ${pct}%, var(--bg-control) 100%)`;
+  function updateSliderVisuals() {
+    const ownerPct = state.ownerPct;
+    const isSnapped = ownerPct === SNAP_CENTER;
+
+    splitSlider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${ownerPct}%, var(--accent-indigo) ${ownerPct}%, var(--accent-indigo) 100%)`;
+    centerNotch.classList.toggle('is-snapped', isSnapped);
+    resetSplitBtn.classList.toggle('is-locked', isSnapped);
   }
 
   function calculateAndRender() {
@@ -124,14 +149,15 @@
     const days = Math.max(0, Math.min(31, parseInt(state.days, 10) || 0));
     const consumptionPer100 = parseLocaleNumber(state.consumption);
     const fuelPrice = parseLocaleNumber(state.price);
-    const partnerPct = state.partnerPct;
-    const ownerPct = 100 - partnerPct;
+
+    const ownerPct = state.ownerPct;
+    const partnerPct = 100 - ownerPct;
 
     const totalKm = dailyKm * days;
     const totalLiters = (totalKm * consumptionPer100) / 100;
     const totalCost = totalLiters * fuelPrice;
 
-    // Exact cent calculation
+    // Exact cent calculation for partner share
     const rawPartnerShare = totalCost * (partnerPct / 100);
     const partnerShareCents = Math.round((rawPartnerShare + Number.EPSILON) * 100) / 100;
     const ownerShareCents = Math.max(0, Math.round((totalCost - partnerShareCents + Number.EPSILON) * 100) / 100);
@@ -147,11 +173,11 @@
     totalLitersEl.textContent = `${fmtDecimal.format(totalLiters)} L`;
     totalCostEl.textContent = fmtCurrency.format(totalCost);
 
-    partnerPctLabelEl.textContent = `${partnerPct}%`;
     ownerPctLabelEl.textContent = `${ownerPct}%`;
+    partnerPctLabelEl.textContent = `${partnerPct}%`;
     ownerShareAmountEl.textContent = fmtCurrency.format(ownerShareCents);
 
-    updateSliderTrackFill();
+    updateSliderVisuals();
     saveState();
   }
 
@@ -176,7 +202,6 @@
     outboundInput.value = val;
     state.outboundDistance = val;
 
-    // Mirror outbound to return automatically until user customizes return
     if (state.returnSynced) {
       state.returnDistance = val;
       returnInput.value = val;
@@ -196,20 +221,41 @@
   outboundInput.addEventListener('focus', () => outboundInput.select());
   returnInput.addEventListener('focus', () => returnInput.select());
 
-  // Consumption & Price inputs
-  function attachDecimalInput(el, key, maxDecimals) {
-    el.value = state[key];
-    el.addEventListener('input', () => {
-      const val = sanitizeDecimalString(el.value, maxDecimals);
-      el.value = val;
-      state[key] = val;
-      calculateAndRender();
-    });
-    el.addEventListener('focus', () => el.select());
+  // Consumption input
+  consumptionInput.value = state.consumption;
+  consumptionInput.addEventListener('input', () => {
+    const val = sanitizeDecimalString(consumptionInput.value, 2);
+    consumptionInput.value = val;
+    state.consumption = val;
+    calculateAndRender();
+  });
+  consumptionInput.addEventListener('focus', () => consumptionInput.select());
+
+  // Fuel price input with auto-padding to 3 decimal digits
+  priceInput.value = state.price;
+
+  priceInput.addEventListener('input', () => {
+    const val = sanitizeDecimalString(priceInput.value, 3);
+    priceInput.value = val;
+    state.price = val;
+    calculateAndRender();
+  });
+
+  function commitFuelPriceFormat() {
+    const formatted = formatFuelPriceThreeDecimals(priceInput.value);
+    priceInput.value = formatted;
+    state.price = formatted;
+    calculateAndRender();
   }
 
-  attachDecimalInput(consumptionInput, 'consumption', 2);
-  attachDecimalInput(priceInput, 'price', 3);
+  priceInput.addEventListener('blur', commitFuelPriceFormat);
+  priceInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      commitFuelPriceFormat();
+      priceInput.blur();
+    }
+  });
+  priceInput.addEventListener('focus', () => priceInput.select());
 
   // Segmented Control
   btnOneWay.addEventListener('click', () => {
@@ -249,16 +295,35 @@
 
   daysInput.addEventListener('focus', () => daysInput.select());
 
-  // Split Slider
-  splitSlider.value = state.partnerPct;
+  // Split Slider with Magnetic 50% Detent (Left = Tu, Right = Compagno)
+  splitSlider.value = state.ownerPct;
+
   splitSlider.addEventListener('input', () => {
-    state.partnerPct = parseInt(splitSlider.value, 10);
+    let rawVal = parseInt(splitSlider.value, 10);
+
+    // Apply magnetic friction around 50%
+    if (Math.abs(rawVal - SNAP_CENTER) <= SNAP_RADIUS) {
+      rawVal = SNAP_CENTER;
+      splitSlider.value = SNAP_CENTER;
+      if (!wasSnapped) {
+        triggerSnapFeedback();
+      }
+      wasSnapped = true;
+    } else {
+      wasSnapped = false;
+    }
+
+    state.ownerPct = rawVal;
     calculateAndRender();
   });
 
   resetSplitBtn.addEventListener('click', () => {
-    state.partnerPct = 50;
-    splitSlider.value = 50;
+    state.ownerPct = SNAP_CENTER;
+    splitSlider.value = SNAP_CENTER;
+    if (!wasSnapped) {
+      triggerSnapFeedback();
+    }
+    wasSnapped = true;
     calculateAndRender();
   });
 
