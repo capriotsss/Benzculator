@@ -1,5 +1,5 @@
 (() => {
-  const STORAGE_KEY = 'benzculator_state_v2';
+  const STORAGE_KEY = 'benzculator_state_v3';
   const SNAP_CENTER = 50;
   const SNAP_RADIUS = 3; // Magnetic zone: 47%..53% snaps cleanly to 50%
 
@@ -13,9 +13,9 @@
     price: '1,789',
     ownerPct: 50,
     accordions: {
-      accRoute: true,
-      accFuel: true,
-      accSplit: true
+      secRoute: true,
+      secFuel: true,
+      secSplit: true
     }
   };
 
@@ -135,7 +135,7 @@
     returnRowWrapper.setAttribute('aria-hidden', String(isOneWay));
     returnInput.tabIndex = isOneWay ? -1 : 0;
 
-    outboundTitle.textContent = isOneWay ? 'Distanza tratta' : 'Andata';
+    outboundTitle.textContent = isOneWay ? 'Distanza' : 'Andata';
     outboundSubtitle.textContent = isOneWay
       ? 'Chilometri giornalieri'
       : 'Chilometri della tratta';
@@ -199,13 +199,25 @@
     return val;
   }
 
-  // Accordion persistence & smooth initialization
-  ['accRoute', 'accFuel', 'accSplit'].forEach((id) => {
-    const detailsEl = document.getElementById(id);
-    if (!detailsEl) return;
-    detailsEl.open = Boolean(state.accordions[id]);
-    detailsEl.addEventListener('toggle', () => {
-      state.accordions[id] = detailsEl.open;
+  // Accordion setup & persistence
+  [
+    { secId: 'secRoute', btnId: 'triggerRoute' },
+    { secId: 'secFuel', btnId: 'triggerFuel' },
+    { secId: 'secSplit', btnId: 'triggerSplit' }
+  ].forEach(({ secId, btnId }) => {
+    const section = document.getElementById(secId);
+    const trigger = document.getElementById(btnId);
+    if (!section || !trigger) return;
+
+    const isOpen = Boolean(state.accordions[secId]);
+    section.classList.toggle('is-open', isOpen);
+    trigger.setAttribute('aria-expanded', String(isOpen));
+
+    trigger.addEventListener('click', () => {
+      const nextState = !section.classList.contains('is-open');
+      section.classList.toggle('is-open', nextState);
+      trigger.setAttribute('aria-expanded', String(nextState));
+      state.accordions[secId] = nextState;
       saveState();
     });
   });
@@ -333,9 +345,7 @@
     calculateAndRender();
   });
 
-  resetSplitBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  resetSplitBtn.addEventListener('click', () => {
     state.ownerPct = SNAP_CENTER;
     splitSlider.value = SNAP_CENTER;
     if (!wasSnapped) {

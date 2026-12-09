@@ -25,7 +25,7 @@
     </header>
 
     <main class="workspace">
-      <!-- Colonna Riepilogo (a destra su desktop, in alto su mobile) -->
+      <!-- Colonna Riepilogo -->
       <aside class="summary-column" aria-label="Riepilogo spesa">
         <section class="hero-card" aria-live="polite" aria-atomic="true">
           <div class="hero-header">
@@ -58,18 +58,24 @@
         </section>
       </aside>
 
-      <!-- Colonna Controlli (a sinistra su desktop, sotto su mobile) -->
+      <!-- Colonna Controlli a tendina -->
       <div class="controls-column">
         <!-- Tendina 1: Tragitto -->
-        <details class="accordion-section" id="accRoute" open>
-          <summary class="accordion-trigger">
+        <section class="accordion-section is-open" id="secRoute" aria-labelledby="triggerRoute">
+          <button
+            type="button"
+            class="accordion-trigger"
+            id="triggerRoute"
+            aria-expanded="true"
+            aria-controls="panelRoute"
+          >
             <span class="section-heading">Tragitto</span>
             <svg class="accordion-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-          </summary>
+          </button>
 
-          <div class="accordion-body">
+          <div class="accordion-body" id="panelRoute">
             <div class="accordion-body-inner">
               <div class="inset-group">
                 <!-- Selettore Solo andata / Andata e ritorno -->
@@ -137,7 +143,7 @@
                         </span>
                         <span class="row-label">
                           <span class="row-title">Ritorno</span>
-                          <span class="row-subtitle">Modificabile se il percorso cambia</span>
+                          <span class="row-subtitle">Modificabile se cambia</span>
                         </span>
                       </span>
                       <span class="input-wrapper">
@@ -176,7 +182,7 @@
                       id="daysMinus"
                       aria-label="Riduci giorni di 1"
                     >
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                       </svg>
                     </button>
@@ -194,7 +200,7 @@
                       id="daysPlus"
                       aria-label="Aumenta giorni di 1"
                     >
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                       </svg>
                     </button>
@@ -203,18 +209,24 @@
               </div>
             </div>
           </div>
-        </details>
+        </section>
 
         <!-- Tendina 2: Veicolo e carburante -->
-        <details class="accordion-section" id="accFuel" open>
-          <summary class="accordion-trigger">
+        <section class="accordion-section is-open" id="secFuel" aria-labelledby="triggerFuel">
+          <button
+            type="button"
+            class="accordion-trigger"
+            id="triggerFuel"
+            aria-expanded="true"
+            aria-controls="panelFuel"
+          >
             <span class="section-heading">Veicolo e carburante</span>
             <svg class="accordion-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-          </summary>
+          </button>
 
-          <div class="accordion-body">
+          <div class="accordion-body" id="panelFuel">
             <div class="accordion-body-inner">
               <div class="inset-group">
                 <label class="row row-input" for="consumptionInput">
@@ -226,7 +238,7 @@
                       </svg>
                     </span>
                     <span class="row-label">
-                      <span class="row-title">Consumo medio</span>
+                      <span class="row-title">Consumo</span>
                       <span class="row-subtitle">Media veicolo</span>
                     </span>
                   </span>
@@ -239,7 +251,7 @@
                       placeholder="5,5"
                       autocomplete="off"
                     />
-                    <span class="unit">L/100 km</span>
+                    <span class="unit">L/100km</span>
                   </span>
                 </label>
 
@@ -253,7 +265,7 @@
                       </svg>
                     </span>
                     <span class="row-label">
-                      <span class="row-title">Prezzo carburante</span>
+                      <span class="row-title">Prezzo</span>
                       <span class="row-subtitle">3 cifre decimali</span>
                     </span>
                   </span>
@@ -272,23 +284,24 @@
               </div>
             </div>
           </div>
-        </details>
+        </section>
 
         <!-- Tendina 3: Ripartizione spesa -->
-        <details class="accordion-section" id="accSplit" open>
-          <summary class="accordion-trigger">
+        <section class="accordion-section is-open" id="secSplit" aria-labelledby="triggerSplit">
+          <button
+            type="button"
+            class="accordion-trigger"
+            id="triggerSplit"
+            aria-expanded="true"
+            aria-controls="panelSplit"
+          >
             <span class="section-heading">Ripartizione spesa</span>
-            <div class="accordion-trigger-right">
-              <button type="button" class="reset-pill is-locked" id="resetSplitBtn" title="Ripristina 50 / 50">
-                50 / 50
-              </button>
-              <svg class="accordion-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-          </summary>
+            <svg class="accordion-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
 
-          <div class="accordion-body">
+          <div class="accordion-body" id="panelSplit">
             <div class="accordion-body-inner">
               <div class="inset-group">
                 <div class="row row-slider">
@@ -297,6 +310,17 @@
                       <span class="share-who">Tu (<span id="ownerShareAmount">0,00 €</span>)</span>
                       <span class="share-pct share-pct-owner" id="ownerPctLabel">50%</span>
                     </div>
+
+                    <!-- Pulsante 50/50 integrato dentro la card -->
+                    <button
+                      type="button"
+                      class="reset-pill is-locked"
+                      id="resetSplitBtn"
+                      title="Imposta divisione equa 50 / 50"
+                    >
+                      50 / 50
+                    </button>
+
                     <div class="share-col share-col-right">
                       <span class="share-who">Passeggero</span>
                       <span class="share-pct share-pct-partner" id="partnerPctLabel">50%</span>
@@ -311,14 +335,14 @@
                       max="100"
                       step="1"
                       value="50"
-                      aria-label="Percentuale a tuo carico (aggancio magnetico al 50%)"
+                      aria-label="Percentuale a tuo carico"
                     />
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </details>
+        </section>
       </div>
     </main>
   </div>
