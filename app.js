@@ -1,5 +1,5 @@
 (() => {
-  const STORAGE_KEY = 'benzculator_state_v1';
+  const STORAGE_KEY = 'benzculator_state_v2';
   const SNAP_CENTER = 50;
   const SNAP_RADIUS = 3; // Magnetic zone: 47%..53% snaps cleanly to 50%
 
@@ -11,7 +11,12 @@
     days: 15,
     consumption: '5,5',
     price: '1,789',
-    ownerPct: 50 // Slider represents "Tu" (left side); Partner = 100 - ownerPct
+    ownerPct: 50,
+    accordions: {
+      accRoute: true,
+      accFuel: true,
+      accSplit: true
+    }
   };
 
   // Element references
@@ -32,7 +37,6 @@
   const priceInput = document.getElementById('priceInput');
 
   const splitSlider = document.getElementById('splitSlider');
-  const centerNotch = document.getElementById('centerNotch');
   const resetSplitBtn = document.getElementById('resetSplitBtn');
 
   // Output elements
@@ -73,7 +77,6 @@
     return Number.isFinite(num) && num >= 0 ? num : 0;
   }
 
-  // Format fuel price strictly with 3 decimal digits (e.g. "1,8" -> "1,800")
   function formatFuelPriceThreeDecimals(raw) {
     const num = parseLocaleNumber(raw);
     return num.toFixed(3).replace('.', ',');
@@ -82,7 +85,13 @@
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      const merged = saved ? { ...defaultState, ...saved } : { ...defaultState };
+      const merged = saved
+        ? {
+            ...defaultState,
+            ...saved,
+            accordions: { ...defaultState.accordions, ...(saved.accordions || {}) }
+          }
+        : { ...defaultState };
       merged.price = formatFuelPriceThreeDecimals(merged.price);
       return merged;
     } catch {
@@ -128,8 +137,8 @@
 
     outboundTitle.textContent = isOneWay ? 'Distanza tratta' : 'Andata';
     outboundSubtitle.textContent = isOneWay
-      ? 'Chilometri percorsi al giorno'
-      : "Chilometri percorsi all'andata";
+      ? 'Chilometri giornalieri'
+      : 'Chilometri della tratta';
   }
 
   function updateSliderVisuals() {
@@ -137,7 +146,6 @@
     const isSnapped = ownerPct === SNAP_CENTER;
 
     splitSlider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${ownerPct}%, var(--accent-indigo) ${ownerPct}%, var(--accent-indigo) 100%)`;
-    centerNotch.classList.toggle('is-snapped', isSnapped);
     resetSplitBtn.classList.toggle('is-locked', isSnapped);
   }
 
@@ -157,12 +165,10 @@
     const totalLiters = (totalKm * consumptionPer100) / 100;
     const totalCost = totalLiters * fuelPrice;
 
-    // Exact cent calculation for partner share
     const rawPartnerShare = totalCost * (partnerPct / 100);
     const partnerShareCents = Math.round((rawPartnerShare + Number.EPSILON) * 100) / 100;
     const ownerShareCents = Math.max(0, Math.round((totalCost - partnerShareCents + Number.EPSILON) * 100) / 100);
 
-    // Render outputs
     partnerShareEl.textContent = fmtCurrency.format(partnerShareCents);
     splitBadgeEl.textContent = `${partnerPct}%`;
 
@@ -192,6 +198,17 @@
     }
     return val;
   }
+
+  // Accordion persistence & smooth initialization
+  ['accRoute', 'accFuel', 'accSplit'].forEach((id) => {
+    const detailsEl = document.getElementById(id);
+    if (!detailsEl) return;
+    detailsEl.open = Boolean(state.accordions[id]);
+    detailsEl.addEventListener('toggle', () => {
+      state.accordions[id] = detailsEl.open;
+      saveState();
+    });
+  });
 
   // Outbound & Return linked inputs
   outboundInput.value = state.outboundDistance;
@@ -295,13 +312,12 @@
 
   daysInput.addEventListener('focus', () => daysInput.select());
 
-  // Split Slider with Magnetic 50% Detent (Left = Tu, Right = Compagno)
+  // Split Slider with Magnetic 50% Detent (Left = Tu, Right = Passeggero)
   splitSlider.value = state.ownerPct;
 
   splitSlider.addEventListener('input', () => {
     let rawVal = parseInt(splitSlider.value, 10);
 
-    // Apply magnetic friction around 50%
     if (Math.abs(rawVal - SNAP_CENTER) <= SNAP_RADIUS) {
       rawVal = SNAP_CENTER;
       splitSlider.value = SNAP_CENTER;
@@ -317,7 +333,9 @@
     calculateAndRender();
   });
 
-  resetSplitBtn.addEventListener('click', () => {
+  resetSplitBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
     state.ownerPct = SNAP_CENTER;
     splitSlider.value = SNAP_CENTER;
     if (!wasSnapped) {

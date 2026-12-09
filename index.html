@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Benzculator" />
-  <title>Benzculator — Calcolo Spesa ITS</title>
+  <title>Benzculator — Calcolo Spesa Carburante</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -19,7 +19,7 @@
     <!-- Header traslucido adattivo -->
     <header class="top-bar">
       <div class="top-bar-inner">
-        <span class="eyebrow">Rimborso Mensile ITS</span>
+        <span class="eyebrow">Ripartizione Carburante</span>
         <h1 class="app-title">Benzculator</h1>
       </div>
     </header>
@@ -29,7 +29,7 @@
       <aside class="summary-column" aria-label="Riepilogo spesa">
         <section class="hero-card" aria-live="polite" aria-atomic="true">
           <div class="hero-header">
-            <span class="hero-label">Quota compagno</span>
+            <span class="hero-label">Quota passeggero</span>
             <span class="hero-badge" id="splitBadge">50%</span>
           </div>
 
@@ -60,83 +60,63 @@
 
       <!-- Colonna Controlli (a sinistra su desktop, sotto su mobile) -->
       <div class="controls-column">
-        <!-- Gruppo 1: Tragitto e Giorni -->
-        <section class="form-section" aria-labelledby="section-route">
-          <h2 class="section-heading" id="section-route">Tragitto</h2>
-          <div class="inset-group">
-            <!-- Selettore Solo andata / Andata e ritorno -->
-            <div class="row row-segmented">
-              <div class="segmented-control" role="radiogroup" aria-label="Tipo di tragitto" data-active="roundtrip">
-                <div class="segmented-thumb" aria-hidden="true"></div>
-                <button
-                  type="button"
-                  class="segmented-btn"
-                  role="radio"
-                  aria-checked="false"
-                  data-mode="oneway"
-                  id="btnOneWay"
-                >
-                  Solo andata
-                </button>
-                <button
-                  type="button"
-                  class="segmented-btn is-active"
-                  role="radio"
-                  aria-checked="true"
-                  data-mode="roundtrip"
-                  id="btnRoundTrip"
-                >
-                  Andata e ritorno
-                </button>
-              </div>
-            </div>
+        <!-- Tendina 1: Tragitto -->
+        <details class="accordion-section" id="accRoute" open>
+          <summary class="accordion-trigger">
+            <span class="section-heading">Tragitto</span>
+            <svg class="accordion-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
 
-            <!-- Distanza Andata -->
-            <label class="row row-input" for="outboundInput">
-              <span class="row-leading">
-                <span class="row-icon icon-green" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 12h14M13 6l6 6-6 6"/>
-                  </svg>
-                </span>
-                <span class="row-label">
-                  <span class="row-title" id="outboundTitle">Andata</span>
-                  <span class="row-subtitle" id="outboundSubtitle">Chilometri percorsi all'andata</span>
-                </span>
-              </span>
-              <span class="input-wrapper">
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  id="outboundInput"
-                  value="22"
-                  placeholder="0,0"
-                  autocomplete="off"
-                />
-                <span class="unit">km</span>
-              </span>
-            </label>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              <div class="inset-group">
+                <!-- Selettore Solo andata / Andata e ritorno -->
+                <div class="row row-segmented">
+                  <div class="segmented-control" role="radiogroup" aria-label="Tipo di tragitto" data-active="roundtrip">
+                    <div class="segmented-thumb" aria-hidden="true"></div>
+                    <button
+                      type="button"
+                      class="segmented-btn"
+                      role="radio"
+                      aria-checked="false"
+                      data-mode="oneway"
+                      id="btnOneWay"
+                    >
+                      Solo andata
+                    </button>
+                    <button
+                      type="button"
+                      class="segmented-btn is-active"
+                      role="radio"
+                      aria-checked="true"
+                      data-mode="roundtrip"
+                      id="btnRoundTrip"
+                    >
+                      Andata e ritorno
+                    </button>
+                  </div>
+                </div>
 
-            <!-- Distanza Ritorno (collassabile fluidamente) -->
-            <div class="collapsible-row" id="returnRowWrapper" aria-hidden="false">
-              <div class="collapsible-inner">
-                <label class="row row-input row-with-top-border" for="returnInput">
+                <!-- Distanza Andata -->
+                <label class="row row-input" for="outboundInput">
                   <span class="row-leading">
-                    <span class="row-icon icon-teal" aria-hidden="true">
+                    <span class="row-icon icon-green" aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 12H5M11 18l-6-6 6-6"/>
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
                       </svg>
                     </span>
                     <span class="row-label">
-                      <span class="row-title">Ritorno</span>
-                      <span class="row-subtitle">Modificabile se fai un percorso diverso</span>
+                      <span class="row-title" id="outboundTitle">Andata</span>
+                      <span class="row-subtitle" id="outboundSubtitle">Chilometri della tratta</span>
                     </span>
                   </span>
                   <span class="input-wrapper">
                     <input
                       type="text"
                       inputmode="decimal"
-                      id="returnInput"
+                      id="outboundInput"
                       value="22"
                       placeholder="0,0"
                       autocomplete="off"
@@ -144,152 +124,201 @@
                     <span class="unit">km</span>
                   </span>
                 </label>
-              </div>
-            </div>
 
-            <!-- Giorni all'ITS con Stepper iOS -->
-            <div class="row row-stepper row-with-top-border">
-              <label class="row-leading" for="daysInput">
-                <span class="row-icon icon-blue" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="3"/>
-                    <path d="M16 2v4M8 2v4M3 10h18"/>
-                  </svg>
-                </span>
-                <span class="row-label">
-                  <span class="row-title">Giorni all'ITS</span>
-                  <span class="row-subtitle">Presenze nel mese</span>
-                </span>
-              </label>
-              <div class="stepper-group">
-                <button
-                  type="button"
-                  class="stepper-btn"
-                  id="daysMinus"
-                  aria-label="Riduci giorni di 1"
-                >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </button>
-                <input
-                  type="text"
-                  inputmode="numeric"
-                  id="daysInput"
-                  class="stepper-value"
-                  value="15"
-                  aria-label="Numero di giorni"
-                />
-                <button
-                  type="button"
-                  class="stepper-btn"
-                  id="daysPlus"
-                  aria-label="Aumenta giorni di 1"
-                >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Gruppo 2: Veicolo e Carburante -->
-        <section class="form-section" aria-labelledby="section-fuel">
-          <h2 class="section-heading" id="section-fuel">Veicolo e Carburante</h2>
-          <div class="inset-group">
-            <label class="row row-input" for="consumptionInput">
-              <span class="row-leading">
-                <span class="row-icon icon-orange" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 14l4-4"/>
-                    <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
-                  </svg>
-                </span>
-                <span class="row-label">
-                  <span class="row-title">Consumo medio</span>
-                  <span class="row-subtitle">Media veicolo</span>
-                </span>
-              </span>
-              <span class="input-wrapper">
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  id="consumptionInput"
-                  value="5,5"
-                  placeholder="5,5"
-                  autocomplete="off"
-                />
-                <span class="unit">L/100 km</span>
-              </span>
-            </label>
-
-            <label class="row row-input row-with-top-border" for="priceInput">
-              <span class="row-leading">
-                <span class="row-icon icon-amber" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>
-                    <path d="M3 10h12"/>
-                    <path d="M15 8l3 3v7a2 2 0 0 0 4 0v-6l-2-2"/>
-                  </svg>
-                </span>
-                <span class="row-label">
-                  <span class="row-title">Prezzo benzina</span>
-                  <span class="row-subtitle">Completato a 3 decimali</span>
-                </span>
-              </span>
-              <span class="input-wrapper">
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  id="priceInput"
-                  value="1,789"
-                  placeholder="1,789"
-                  autocomplete="off"
-                />
-                <span class="unit">€/L</span>
-              </span>
-            </label>
-          </div>
-        </section>
-
-        <!-- Gruppo 3: Ripartizione Spesa (Tu a sinistra, Compagno a destra) -->
-        <section class="form-section" aria-labelledby="section-split">
-          <div class="section-header-flex">
-            <h2 class="section-heading" id="section-split">Ripartizione Spesa</h2>
-            <button type="button" class="reset-pill is-locked" id="resetSplitBtn" title="Agganciato al 50 / 50">
-              50 / 50
-            </button>
-          </div>
-          <div class="inset-group">
-            <div class="row row-slider">
-              <div class="slider-labels">
-                <div class="share-col">
-                  <span class="share-who">Tu (<span id="ownerShareAmount">0,00 €</span>)</span>
-                  <span class="share-pct share-pct-owner" id="ownerPctLabel">50%</span>
+                <!-- Distanza Ritorno (collassabile fluidamente) -->
+                <div class="collapsible-row" id="returnRowWrapper" aria-hidden="false">
+                  <div class="collapsible-inner">
+                    <label class="row row-input row-with-top-border" for="returnInput">
+                      <span class="row-leading">
+                        <span class="row-icon icon-teal" aria-hidden="true">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 12H5M11 18l-6-6 6-6"/>
+                          </svg>
+                        </span>
+                        <span class="row-label">
+                          <span class="row-title">Ritorno</span>
+                          <span class="row-subtitle">Modificabile se il percorso cambia</span>
+                        </span>
+                      </span>
+                      <span class="input-wrapper">
+                        <input
+                          type="text"
+                          inputmode="decimal"
+                          id="returnInput"
+                          value="22"
+                          placeholder="0,0"
+                          autocomplete="off"
+                        />
+                        <span class="unit">km</span>
+                      </span>
+                    </label>
+                  </div>
                 </div>
-                <div class="share-col share-col-right">
-                  <span class="share-who">Compagno</span>
-                  <span class="share-pct share-pct-partner" id="partnerPctLabel">50%</span>
+
+                <!-- Giorni di viaggio con Stepper iOS -->
+                <div class="row row-stepper row-with-top-border">
+                  <label class="row-leading" for="daysInput">
+                    <span class="row-icon icon-blue" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="3"/>
+                        <path d="M16 2v4M8 2v4M3 10h18"/>
+                      </svg>
+                    </span>
+                    <span class="row-label">
+                      <span class="row-title">Giorni</span>
+                      <span class="row-subtitle">Viaggi nel periodo</span>
+                    </span>
+                  </label>
+                  <div class="stepper-group">
+                    <button
+                      type="button"
+                      class="stepper-btn"
+                      id="daysMinus"
+                      aria-label="Riduci giorni di 1"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      id="daysInput"
+                      class="stepper-value"
+                      value="15"
+                      aria-label="Numero di giorni"
+                    />
+                    <button
+                      type="button"
+                      class="stepper-btn"
+                      id="daysPlus"
+                      aria-label="Aumenta giorni di 1"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </details>
 
-              <div class="slider-track-wrap">
-                <span class="center-detent-notch" id="centerNotch" aria-hidden="true"></span>
-                <input
-                  type="range"
-                  id="splitSlider"
-                  min="0"
-                  max="100"
-                  step="1"
-                  value="50"
-                  aria-label="Percentuale a tuo carico (aggancio magnetico al 50%)"
-                />
+        <!-- Tendina 2: Veicolo e carburante -->
+        <details class="accordion-section" id="accFuel" open>
+          <summary class="accordion-trigger">
+            <span class="section-heading">Veicolo e carburante</span>
+            <svg class="accordion-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              <div class="inset-group">
+                <label class="row row-input" for="consumptionInput">
+                  <span class="row-leading">
+                    <span class="row-icon icon-orange" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 14l4-4"/>
+                        <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+                      </svg>
+                    </span>
+                    <span class="row-label">
+                      <span class="row-title">Consumo medio</span>
+                      <span class="row-subtitle">Media veicolo</span>
+                    </span>
+                  </span>
+                  <span class="input-wrapper">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      id="consumptionInput"
+                      value="5,5"
+                      placeholder="5,5"
+                      autocomplete="off"
+                    />
+                    <span class="unit">L/100 km</span>
+                  </span>
+                </label>
+
+                <label class="row row-input row-with-top-border" for="priceInput">
+                  <span class="row-leading">
+                    <span class="row-icon icon-amber" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>
+                        <path d="M3 10h12"/>
+                        <path d="M15 8l3 3v7a2 2 0 0 0 4 0v-6l-2-2"/>
+                      </svg>
+                    </span>
+                    <span class="row-label">
+                      <span class="row-title">Prezzo carburante</span>
+                      <span class="row-subtitle">3 cifre decimali</span>
+                    </span>
+                  </span>
+                  <span class="input-wrapper">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      id="priceInput"
+                      value="1,789"
+                      placeholder="1,789"
+                      autocomplete="off"
+                    />
+                    <span class="unit">€/L</span>
+                  </span>
+                </label>
               </div>
             </div>
           </div>
-        </section>
+        </details>
+
+        <!-- Tendina 3: Ripartizione spesa -->
+        <details class="accordion-section" id="accSplit" open>
+          <summary class="accordion-trigger">
+            <span class="section-heading">Ripartizione spesa</span>
+            <div class="accordion-trigger-right">
+              <button type="button" class="reset-pill is-locked" id="resetSplitBtn" title="Ripristina 50 / 50">
+                50 / 50
+              </button>
+              <svg class="accordion-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              <div class="inset-group">
+                <div class="row row-slider">
+                  <div class="slider-labels">
+                    <div class="share-col">
+                      <span class="share-who">Tu (<span id="ownerShareAmount">0,00 €</span>)</span>
+                      <span class="share-pct share-pct-owner" id="ownerPctLabel">50%</span>
+                    </div>
+                    <div class="share-col share-col-right">
+                      <span class="share-who">Passeggero</span>
+                      <span class="share-pct share-pct-partner" id="partnerPctLabel">50%</span>
+                    </div>
+                  </div>
+
+                  <div class="slider-track-wrap">
+                    <input
+                      type="range"
+                      id="splitSlider"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value="50"
+                      aria-label="Percentuale a tuo carico (aggancio magnetico al 50%)"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </main>
   </div>

@@ -1,7 +1,7 @@
 {
   "name": "Benzculator",
   "short_name": "Benzculator",
-  "description": "Calcolo mensile della quota carburante per il tragitto ITS",
+  "description": "Calcolo della ripartizione spese carburante per viaggi condivisi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

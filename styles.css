@@ -81,7 +81,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Soft ambient color wash at top */
 .ambient-glow {
   position: fixed;
   top: -120px;
@@ -143,13 +142,13 @@ body {
   padding: 20px clamp(16px, 3vw, 32px) 0;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 22px;
+  gap: 20px;
 }
 
 .controls-column {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
 }
 
 @media (min-width: 768px) {
@@ -279,23 +278,41 @@ body {
   background: rgba(255, 255, 255, 0.26);
 }
 
-/* Form Sections (iOS Inset Grouped Style) */
-.form-section {
+/* Collapsible Accordion Sections (Tendine iOS Style) */
+.accordion-section {
   display: flex;
   flex-direction: column;
-  gap: 7px;
 }
 
-.section-header-flex {
+.accordion-trigger {
+  list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-inline: 14px;
+  min-height: 36px;
+  padding: 6px 14px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 10px;
+  transition: background-color 120ms ease;
+}
+
+.accordion-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.accordion-trigger:hover {
+  background: var(--bg-control);
+}
+
+.accordion-trigger-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .section-heading {
   margin: 0;
-  padding-inline: 14px;
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -303,8 +320,33 @@ body {
   text-transform: uppercase;
 }
 
-.section-header-flex .section-heading {
-  padding-inline: 0;
+.accordion-chevron {
+  color: var(--label-secondary);
+  flex-shrink: 0;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(-90deg);
+}
+
+.accordion-section[open] > .accordion-trigger .accordion-chevron {
+  transform: rotate(0deg);
+}
+
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, margin-top 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  margin-top: 0;
+}
+
+.accordion-section[open] > .accordion-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 6px;
+}
+
+.accordion-body-inner {
+  overflow: hidden;
 }
 
 .reset-pill {
@@ -347,25 +389,27 @@ body {
   align-items: center;
   justify-content: space-between;
   min-height: 58px;
-  padding: 12px 16px;
-  gap: 12px;
+  padding: 12px 14px;
+  gap: 10px;
 }
 
 .row-with-top-border::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 58px;
+  left: 54px;
   right: 0;
   height: 0.5px;
   background: var(--separator);
 }
 
-/* Leading Icon + Label */
+/* Leading Icon + Label (keeps single-line layout on mobile) */
 .row-leading {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
   cursor: pointer;
 }
 
@@ -408,17 +452,24 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1px;
+  min-width: 0;
 }
 
 .row-title {
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 400;
   color: var(--label-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .row-subtitle {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--label-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Segmented Control (Apple style) */
@@ -474,13 +525,14 @@ body {
   color: var(--accent);
 }
 
-/* Numeric Inputs */
+/* Numeric Inputs (always single-line with non-wrapping unit) */
 .input-wrapper {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
   background: var(--bg-control);
-  padding: 7px 12px;
+  padding: 7px 10px;
   border-radius: var(--radius-control);
   transition: background-color 120ms ease, box-shadow 120ms ease;
 }
@@ -494,11 +546,11 @@ body {
 }
 
 .input-wrapper input {
-  width: 72px;
+  width: 56px;
   border: none;
   background: transparent;
   font-family: inherit;
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -507,23 +559,50 @@ body {
 }
 
 .unit {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--label-secondary);
+  white-space: nowrap;
   user-select: none;
 }
 
-/* Stepper (Apple HIG 44x44 touch target) */
+@media (min-width: 420px) {
+  .row {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .row-title {
+    font-size: 1.0625rem;
+  }
+
+  .input-wrapper {
+    padding: 7px 12px;
+    gap: 6px;
+  }
+
+  .input-wrapper input {
+    width: 68px;
+    font-size: 1.0625rem;
+  }
+
+  .unit {
+    font-size: 0.875rem;
+  }
+}
+
+/* Stepper (Apple HIG touch target) */
 .stepper-group {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   background: var(--bg-control);
   border-radius: var(--radius-control);
   padding: 2px;
 }
 
 .stepper-btn {
-  width: 44px;
+  width: 40px;
   height: 36px;
   border: none;
   background: transparent;
@@ -546,7 +625,7 @@ body {
 }
 
 .stepper-value {
-  width: 42px;
+  width: 38px;
   border: none;
   background: transparent;
   font-family: inherit;
@@ -558,13 +637,14 @@ body {
   outline: none;
 }
 
+summary:focus-visible,
 button:focus-visible,
 input[type="range"]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Slider Row with Magnetic Center Detent */
+/* Slider Row (Clean track without center notch) */
 .row-slider {
   flex-direction: column;
   align-items: stretch;
@@ -615,26 +695,6 @@ input[type="range"]:focus-visible {
   min-height: 36px;
 }
 
-/* Visual magnetic detent marker at 50% */
-.center-detent-notch {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 4px;
-  height: 16px;
-  border-radius: 999px;
-  background: var(--separator);
-  pointer-events: none;
-  z-index: 0;
-  transition: background-color 150ms ease, transform 150ms ease;
-}
-
-.center-detent-notch.is-snapped {
-  background: var(--accent);
-  transform: translate(-50%, -50%) scaleY(1.2);
-}
-
 input[type="range"] {
   position: relative;
   z-index: 1;
@@ -679,10 +739,11 @@ input[type="range"]::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .segmented-thumb,
   .collapsible-row,
+  .accordion-chevron,
+  .accordion-body,
   .stepper-btn,
   .reset-pill,
   .hero-badge,
-  .center-detent-notch,
   input[type="range"]::-webkit-slider-thumb {
     transition: none;
   }
