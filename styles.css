@@ -1,0 +1,570 @@
+:root {
+  /* Semantic Colors - Apple Light Mode */
+  --bg-grouped: #F2F2F7;
+  --bg-card: #FFFFFF;
+  --bg-bar-translucent: rgba(242, 242, 247, 0.78);
+  --bg-control: rgba(118, 118, 128, 0.12);
+  --bg-control-hover: rgba(118, 118, 128, 0.18);
+  --bg-thumb: #FFFFFF;
+  --label-primary: #000000;
+  --label-secondary: rgba(60, 60, 67, 0.68);
+  --separator: rgba(60, 60, 67, 0.16);
+  --accent: #007AFF;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --accent-soft-hover: rgba(0, 122, 255, 0.18);
+
+  /* Radii & Safe Areas */
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-grouped: #000000;
+    --bg-card: #1C1C1E;
+    --bg-bar-translucent: rgba(0, 0, 0, 0.75);
+    --bg-control: rgba(118, 118, 128, 0.24);
+    --bg-control-hover: rgba(118, 118, 128, 0.34);
+    --bg-thumb: #3A3A3C;
+    --label-primary: #FFFFFF;
+    --label-secondary: rgba(235, 235, 245, 0.68);
+    --separator: rgba(84, 84, 88, 0.45);
+    --accent: #0A84FF;
+    --accent-soft: rgba(10, 132, 255, 0.18);
+    --accent-soft-hover: rgba(10, 132, 255, 0.26);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font: 100%/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  background-color: var(--bg-grouped);
+  color: var(--label-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  padding-bottom: calc(32px + var(--safe-bottom));
+}
+
+.app-shell {
+  width: 100%;
+}
+
+/* Full-width Translucent Top Bar */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  padding-top: calc(14px + var(--safe-top));
+  padding-bottom: 12px;
+  background: var(--bg-bar-translucent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.top-bar-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding-inline: clamp(16px, 3vw, 32px);
+}
+
+.eyebrow {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--label-secondary);
+}
+
+.app-title {
+  margin: 2px 0 0;
+  font-size: clamp(1.625rem, 2.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.024em;
+}
+
+/* Adaptive Workspace: Single column on mobile, 2-column split on desktop/tablet */
+.workspace {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 3vw, 32px) 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+.controls-column {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+@media (min-width: 768px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    align-items: start;
+    gap: 28px;
+    padding-top: 28px;
+  }
+
+  /* Summary card stays pinned on the right while editing on desktop */
+  .summary-column {
+    order: 2;
+    position: sticky;
+    top: 96px;
+  }
+
+  .controls-column {
+    order: 1;
+  }
+}
+
+/* Hero Result Card */
+.hero-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 22px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.hero-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hero-label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--label-secondary);
+}
+
+.hero-badge {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.hero-amount {
+  margin: 8px 0 4px;
+  font-size: clamp(2.4rem, 4.5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-primary);
+}
+
+.hero-breakdown {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-secondary);
+  margin-bottom: 18px;
+}
+
+.hero-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-primary);
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: var(--label-secondary);
+}
+
+.metric-divider {
+  width: 0.5px;
+  height: 26px;
+  background: var(--separator);
+}
+
+/* Form Sections (iOS Inset Grouped Style) */
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.section-header-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 14px;
+}
+
+.section-heading {
+  margin: 0;
+  padding-inline: 14px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--label-secondary);
+  text-transform: uppercase;
+}
+
+.section-header-flex .section-heading {
+  padding-inline: 0;
+}
+
+.reset-pill {
+  border: none;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 100ms ease-out, background-color 120ms ease;
+}
+
+.reset-pill:hover {
+  background: var(--accent-soft-hover);
+}
+
+.reset-pill:active {
+  transform: scale(0.95);
+}
+
+.inset-group {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 12px 16px;
+  gap: 12px;
+}
+
+.row-with-top-border::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+/* Smooth collapsible Return Distance row */
+.collapsible-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.collapsible-row.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.collapsible-inner {
+  overflow: hidden;
+}
+
+.row-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  cursor: pointer;
+}
+
+.row-title {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  color: var(--label-primary);
+}
+
+.row-subtitle {
+  font-size: 0.78rem;
+  color: var(--label-secondary);
+}
+
+/* Segmented Control (Apple style) */
+.row-segmented {
+  padding: 10px 12px;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.segmented-control {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  background: var(--bg-control);
+  padding: 3px;
+  border-radius: var(--radius-control);
+}
+
+.segmented-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  background: var(--bg-thumb);
+  border-radius: 7.5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.08);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(100%);
+}
+
+.segmented-control[data-active="oneway"] .segmented-thumb {
+  transform: translateX(0%);
+}
+
+.segmented-btn {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--label-primary);
+  padding: 7px 8px;
+  border-radius: 7.5px;
+  cursor: pointer;
+  transition: font-weight 120ms ease;
+}
+
+.segmented-btn.is-active {
+  font-weight: 600;
+}
+
+/* Numeric Inputs with Desktop Hover & Focus-Visible */
+.input-wrapper {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--bg-control);
+  padding: 7px 12px;
+  border-radius: var(--radius-control);
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.input-wrapper:hover {
+  background: var(--bg-control-hover);
+}
+
+.input-wrapper:focus-within {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.input-wrapper input {
+  width: 72px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--label-primary);
+  outline: none;
+}
+
+.unit {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--label-secondary);
+  user-select: none;
+}
+
+/* Stepper (Apple HIG 44x44 touch target) */
+.stepper-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-control);
+  border-radius: var(--radius-control);
+  padding: 2px;
+}
+
+.stepper-btn {
+  width: 44px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--label-primary);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 80ms ease-out, transform 80ms ease-out;
+}
+
+.stepper-btn:hover {
+  background: var(--bg-control-hover);
+}
+
+.stepper-btn:active {
+  background: var(--bg-thumb);
+  transform: scale(0.93);
+}
+
+.stepper-value {
+  width: 42px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--label-primary);
+  outline: none;
+}
+
+/* Keyboard accessibility focus ring */
+button:focus-visible,
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Slider Row */
+.row-slider {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding-block: 14px;
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.share-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.share-col-right {
+  text-align: right;
+}
+
+.share-who {
+  font-size: 0.8125rem;
+  color: var(--label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.share-pct {
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-primary);
+}
+
+.slider-track-wrap {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-control);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.15);
+  cursor: grab;
+  transition: transform 100ms ease-out;
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.08);
+  cursor: grabbing;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.15);
+  cursor: grab;
+}
+
+/* Accessibility: Reduced Motion & Transparency */
+@media (prefers-reduced-motion: reduce) {
+  .segmented-thumb,
+  .collapsible-row,
+  .stepper-btn,
+  .reset-pill,
+  input[type="range"]::-webkit-slider-thumb {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .top-bar {
+    background: var(--bg-grouped);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

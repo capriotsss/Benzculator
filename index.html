@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Benzina ITS" />
+  <title>Benzina ITS — Calcolo Spesa</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header traslucido adattivo -->
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <span class="eyebrow">Rimborso Mensile</span>
+        <h1 class="app-title">Benzina ITS</h1>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Colonna Riepilogo (a destra su desktop, in alto su mobile) -->
+      <aside class="summary-column" aria-label="Riepilogo spesa">
+        <section class="hero-card" aria-live="polite" aria-atomic="true">
+          <div class="hero-header">
+            <span class="hero-label">Quota compagno</span>
+            <span class="hero-badge" id="splitBadge">50%</span>
+          </div>
+
+          <div class="hero-amount" id="partnerShare">0,00 €</div>
+
+          <div class="hero-breakdown" id="dailyBreakdown">
+            44 km/giorno · 15 giorni
+          </div>
+
+          <div class="hero-metrics" role="list">
+            <div class="metric" role="listitem">
+              <span class="metric-value" id="totalKm">0 km</span>
+              <span class="metric-label">Distanza tot.</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric" role="listitem">
+              <span class="metric-value" id="totalLiters">0,00 L</span>
+              <span class="metric-label">Carburante</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric" role="listitem">
+              <span class="metric-value" id="totalCost">0,00 €</span>
+              <span class="metric-label">Spesa totale</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Colonna Controlli (a sinistra su desktop, sotto su mobile) -->
+      <div class="controls-column">
+        <!-- Gruppo 1: Tragitto e Giorni -->
+        <section class="form-section" aria-labelledby="section-route">
+          <h2 class="section-heading" id="section-route">Tragitto</h2>
+          <div class="inset-group">
+            <!-- Selettore Solo andata / Andata e ritorno -->
+            <div class="row row-segmented">
+              <div class="segmented-control" role="radiogroup" aria-label="Tipo di tragitto" data-active="roundtrip">
+                <div class="segmented-thumb" aria-hidden="true"></div>
+                <button
+                  type="button"
+                  class="segmented-btn"
+                  role="radio"
+                  aria-checked="false"
+                  data-mode="oneway"
+                  id="btnOneWay"
+                >
+                  Solo andata
+                </button>
+                <button
+                  type="button"
+                  class="segmented-btn is-active"
+                  role="radio"
+                  aria-checked="true"
+                  data-mode="roundtrip"
+                  id="btnRoundTrip"
+                >
+                  Andata e ritorno
+                </button>
+              </div>
+            </div>
+
+            <!-- Distanza Andata -->
+            <label class="row row-input" for="outboundInput">
+              <span class="row-label">
+                <span class="row-title" id="outboundTitle">Andata</span>
+                <span class="row-subtitle" id="outboundSubtitle">Chilometri percorsi all'andata</span>
+              </span>
+              <span class="input-wrapper">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="outboundInput"
+                  value="22"
+                  placeholder="0,0"
+                  autocomplete="off"
+                />
+                <span class="unit">km</span>
+              </span>
+            </label>
+
+            <!-- Distanza Ritorno (collassabile fluidamente) -->
+            <div class="collapsible-row" id="returnRowWrapper" aria-hidden="false">
+              <div class="collapsible-inner">
+                <label class="row row-input row-with-top-border" for="returnInput">
+                  <span class="row-label">
+                    <span class="row-title">Ritorno</span>
+                    <span class="row-subtitle">Modificabile se fai un percorso diverso</span>
+                  </span>
+                  <span class="input-wrapper">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      id="returnInput"
+                      value="22"
+                      placeholder="0,0"
+                      autocomplete="off"
+                    />
+                    <span class="unit">km</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Giorni all'ITS con Stepper iOS -->
+            <div class="row row-stepper row-with-top-border">
+              <label class="row-label" for="daysInput">
+                <span class="row-title">Giorni all'ITS</span>
+                <span class="row-subtitle">Presenze nel mese</span>
+              </label>
+              <div class="stepper-group">
+                <button
+                  type="button"
+                  class="stepper-btn"
+                  id="daysMinus"
+                  aria-label="Riduci giorni di 1"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="daysInput"
+                  class="stepper-value"
+                  value="15"
+                  aria-label="Numero di giorni"
+                />
+                <button
+                  type="button"
+                  class="stepper-btn"
+                  id="daysPlus"
+                  aria-label="Aumenta giorni di 1"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gruppo 2: Veicolo e Carburante -->
+        <section class="form-section" aria-labelledby="section-fuel">
+          <h2 class="section-heading" id="section-fuel">Veicolo e Carburante</h2>
+          <div class="inset-group">
+            <label class="row row-input" for="consumptionInput">
+              <span class="row-label">
+                <span class="row-title">Consumo medio</span>
+                <span class="row-subtitle">Media veicolo</span>
+              </span>
+              <span class="input-wrapper">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="consumptionInput"
+                  value="5,5"
+                  placeholder="5,5"
+                  autocomplete="off"
+                />
+                <span class="unit">L/100 km</span>
+              </span>
+            </label>
+
+            <label class="row row-input row-with-top-border" for="priceInput">
+              <span class="row-label">
+                <span class="row-title">Prezzo benzina</span>
+                <span class="row-subtitle">Alla terza cifra decimale</span>
+              </span>
+              <span class="input-wrapper">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="priceInput"
+                  value="1,789"
+                  placeholder="1,789"
+                  autocomplete="off"
+                />
+                <span class="unit">€/L</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Gruppo 3: Ripartizione Spesa -->
+        <section class="form-section" aria-labelledby="section-split">
+          <div class="section-header-flex">
+            <h2 class="section-heading" id="section-split">Ripartizione Spesa</h2>
+            <button type="button" class="reset-pill" id="resetSplitBtn" title="Ripristina 50/50">
+              50 / 50
+            </button>
+          </div>
+          <div class="inset-group">
+            <div class="row row-slider">
+              <div class="slider-labels">
+                <div class="share-col">
+                  <span class="share-who">Compagno</span>
+                  <span class="share-pct" id="partnerPctLabel">50%</span>
+                </div>
+                <div class="share-col share-col-right">
+                  <span class="share-who">Tu (<span id="ownerShareAmount">0,00 €</span>)</span>
+                  <span class="share-pct" id="ownerPctLabel">50%</span>
+                </div>
+              </div>
+
+              <div class="slider-track-wrap">
+                <input
+                  type="range"
+                  id="splitSlider"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="50"
+                  aria-label="Percentuale a carico del compagno"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
