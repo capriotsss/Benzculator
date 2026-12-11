@@ -1,4 +1,4 @@
-const CACHE_NAME = 'benzculator-v5';
+const CACHE_NAME = 'benzculator-v6';
 const ASSETS = [
   './',
   './index.html',

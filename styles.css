@@ -13,7 +13,6 @@
   /* Brand & System Accent Colors */
   --accent: #007AFF;
   --accent-indigo: #5856D6;
-  --accent-soft: rgba(0, 122, 255, 0.12);
   --hero-gradient: linear-gradient(135deg, #007AFF 0%, #3E54E8 55%, #5856D6 100%);
   --hero-shadow: 0 12px 30px rgba(0, 122, 255, 0.24), 0 2px 8px rgba(0, 0, 0, 0.06);
 
@@ -45,7 +44,6 @@
 
     --accent: #0A84FF;
     --accent-indigo: #5E5CE6;
-    --accent-soft: rgba(10, 132, 255, 0.2);
     --hero-gradient: linear-gradient(135deg, #0A84FF 0%, #4355E8 55%, #5E5CE6 100%);
     --hero-shadow: 0 14px 34px rgba(10, 132, 255, 0.22), 0 2px 10px rgba(0, 0, 0, 0.4);
 
@@ -242,12 +240,13 @@ body {
   margin-bottom: 18px;
 }
 
+/* Perfectly aligned 3-column metrics grid */
 .hero-metrics {
   position: relative;
   z-index: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   padding-top: 14px;
   border-top: 0.5px solid rgba(255, 255, 255, 0.26);
 }
@@ -255,28 +254,32 @@ body {
 .metric {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
 }
 
 .metric-value {
   font-size: 0.9375rem;
   font-weight: 600;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: #FFFFFF;
 }
 
 .metric-label {
   font-size: 0.75rem;
+  line-height: 1.2;
   color: rgba(255, 255, 255, 0.78);
 }
 
 .metric-divider {
   width: 0.5px;
-  height: 26px;
+  height: 28px;
   background: rgba(255, 255, 255, 0.26);
 }
 
-/* Custom Accordion Sections (Clean single chevron, proper Apple HIG spacing) */
+/* Custom Accordion Sections */
 .accordion-section {
   display: flex;
   flex-direction: column;
@@ -496,12 +499,12 @@ body {
   color: var(--accent);
 }
 
-/* Uniform, Harmonic Numeric Input Pills across all rows (Centered values) */
+/* Centered Value + Single Space + Unit inside uniform 126px boxes */
 .input-wrapper {
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
-  gap: 5px;
+  gap: 0.3em;
   width: 126px;
   flex-shrink: 0;
   background: var(--bg-control);
@@ -520,15 +523,18 @@ body {
 }
 
 .input-wrapper input {
-  width: 48px;
-  min-width: 0;
+  width: auto;
+  min-width: 1.2ch;
+  max-width: 6.5ch;
+  padding: 0;
+  margin: 0;
   border: none;
   background: transparent;
   font-family: inherit;
   font-size: 1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  text-align: center;
+  text-align: right;
   color: var(--label-primary);
   outline: none;
 }
@@ -596,7 +602,7 @@ input[type="range"]:focus-visible {
   outline-offset: 2px;
 }
 
-/* Slider Row with integrated 50/50 button inside the card */
+/* Slider Row */
 .row-slider {
   flex-direction: column;
   align-items: stretch;
@@ -639,34 +645,6 @@ input[type="range"]:focus-visible {
 
 .share-pct-partner {
   color: var(--accent-indigo);
-}
-
-.reset-pill {
-  border: none;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  padding: 6px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 100ms ease-out, background-color 140ms ease, color 140ms ease;
-}
-
-.reset-pill.is-locked {
-  background: var(--accent);
-  color: #FFFFFF;
-}
-
-.reset-pill:hover {
-  opacity: 0.92;
-}
-
-.reset-pill:active {
-  transform: scale(0.95);
 }
 
 .slider-track-wrap {
@@ -723,7 +701,6 @@ input[type="range"]::-moz-range-thumb {
   .accordion-chevron,
   .accordion-body,
   .stepper-btn,
-  .reset-pill,
   .hero-badge,
   input[type="range"]::-webkit-slider-thumb {
     transition: none;

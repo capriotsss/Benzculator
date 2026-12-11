@@ -1,5 +1,6 @@
 (() => {
-  const STORAGE_KEY = 'benzculator_state_v3';
+  const STORAGE_KEY = 'benzculator_state_v4';
+  const LEGACY_KEYS = ['benzculator_state_v3', 'benzculator_state_v2', 'benzculator_state_v1'];
   const SNAP_CENTER = 50;
   const SNAP_RADIUS = 3; // Magnetic zone: 47%..53% snaps cleanly to 50%
 
@@ -37,7 +38,6 @@
   const priceInput = document.getElementById('priceInput');
 
   const splitSlider = document.getElementById('splitSlider');
-  const resetSplitBtn = document.getElementById('resetSplitBtn');
 
   // Output elements
   const partnerShareEl = document.getElementById('partnerShare');
@@ -84,14 +84,27 @@
 
   function loadState() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      const merged = saved
-        ? {
-            ...defaultState,
-            ...saved,
-            accordions: { ...defaultState.accordions, ...(saved.accordions || {}) }
+      let rawSaved = localStorage.getItem(STORAGE_KEY);
+      if (!rawSaved) {
+        for (const legacyKey of LEGACY_KEYS) {
+          const legacyVal = localStorage.getItem(legacyKey);
+          if (legacyVal) {
+            rawSaved = legacyVal;
+            break;
           }
-        : { ...defaultState };
+        }
+      }
+      if (!rawSaved) return { ...defaultState };
+
+      const saved = JSON.parse(rawSaved);
+      const merged = {
+        ...defaultState,
+        ...saved,
+        accordions: { ...defaultState.accordions, ...(saved.accordions || {}) }
+      };
+      if (typeof saved.partnerPct === 'number' && typeof saved.ownerPct !== 'number') {
+        merged.ownerPct = 100 - saved.partnerPct;
+      }
       merged.price = formatFuelPriceThreeDecimals(merged.price);
       return merged;
     } catch {
@@ -108,6 +121,14 @@
     } catch {
       // Ignore storage quota errors
     }
+  }
+
+  // Keep input width tight to its text so value + single space + unit stay optically centered
+  function syncInputSize(inputEl) {
+    const text = inputEl.value || inputEl.placeholder || '0';
+    const commaCount = (text.match(/[.,]/g) || []).length;
+    const effectiveChars = Math.max(1, text.length - commaCount * 0.45);
+    inputEl.style.width = `${effectiveChars}ch`;
   }
 
   function triggerSnapFeedback() {
@@ -143,10 +164,7 @@
 
   function updateSliderVisuals() {
     const ownerPct = state.ownerPct;
-    const isSnapped = ownerPct === SNAP_CENTER;
-
     splitSlider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${ownerPct}%, var(--accent-indigo) ${ownerPct}%, var(--accent-indigo) 100%)`;
-    resetSplitBtn.classList.toggle('is-locked', isSnapped);
   }
 
   function calculateAndRender() {
@@ -225,26 +243,54 @@
   // Outbound & Return linked inputs
   outboundInput.value = state.outboundDistance;
   returnInput.value = state.returnDistance;
+  syncInputSize(outboundInput);
+  syncInputSize(returnInput);
 
   outboundInput.addEventListener('input', () => {
     const val = sanitizeDecimalString(outboundInput.value, 2);
     outboundInput.value = val;
+    syncInputSize(outboundInput);
     state.outboundDistance = val;
 
     if (state.returnSynced) {
       state.returnDistance = val;
       returnInput.value = val;
+      syncInputSize(returnInput);
     }
 
     calculateAndRender();
   });
 
+  outboundInput.addEventListener('blur', () => {
+    if (outboundInput.value === '') {
+      outboundInput.value = '0';
+      state.outboundDistance = '0';
+      if (state.returnSynced) {
+        returnInput.value = '0';
+        state.returnDistance = '0';
+        syncInputSize(returnInput);
+      }
+      syncInputSize(outboundInput);
+      calculateAndRender();
+    }
+  });
+
   returnInput.addEventListener('input', () => {
     const val = sanitizeDecimalString(returnInput.value, 2);
     returnInput.value = val;
+    syncInputSize(returnInput);
     state.returnDistance = val;
     state.returnSynced = val === state.outboundDistance;
     calculateAndRender();
+  });
+
+  returnInput.addEventListener('blur', () => {
+    if (returnInput.value === '') {
+      returnInput.value = '0';
+      state.returnDistance = '0';
+      syncInputSize(returnInput);
+      calculateAndRender();
+    }
   });
 
   outboundInput.addEventListener('focus', () => outboundInput.select());
@@ -252,20 +298,35 @@
 
   // Consumption input
   consumptionInput.value = state.consumption;
+  syncInputSize(consumptionInput);
+
   consumptionInput.addEventListener('input', () => {
     const val = sanitizeDecimalString(consumptionInput.value, 2);
     consumptionInput.value = val;
+    syncInputSize(consumptionInput);
     state.consumption = val;
     calculateAndRender();
   });
+
+  consumptionInput.addEventListener('blur', () => {
+    if (consumptionInput.value === '') {
+      consumptionInput.value = '0';
+      state.consumption = '0';
+      syncInputSize(consumptionInput);
+      calculateAndRender();
+    }
+  });
+
   consumptionInput.addEventListener('focus', () => consumptionInput.select());
 
   // Fuel price input with auto-padding to 3 decimal digits
   priceInput.value = state.price;
+  syncInputSize(priceInput);
 
   priceInput.addEventListener('input', () => {
     const val = sanitizeDecimalString(priceInput.value, 3);
     priceInput.value = val;
+    syncInputSize(priceInput);
     state.price = val;
     calculateAndRender();
   });
@@ -273,6 +334,7 @@
   function commitFuelPriceFormat() {
     const formatted = formatFuelPriceThreeDecimals(priceInput.value);
     priceInput.value = formatted;
+    syncInputSize(priceInput);
     state.price = formatted;
     calculateAndRender();
   }
@@ -285,6 +347,14 @@
     }
   });
   priceInput.addEventListener('focus', () => priceInput.select());
+
+  // Allow clicking anywhere on the pill wrapper to focus the input
+  document.querySelectorAll('.input-wrapper').forEach((wrapper) => {
+    wrapper.addEventListener('click', (e) => {
+      const input = wrapper.querySelector('input');
+      if (input && e.target !== input) input.focus();
+    });
+  });
 
   // Segmented Control
   btnOneWay.addEventListener('click', () => {
@@ -320,6 +390,7 @@
 
   daysInput.addEventListener('blur', () => {
     daysInput.value = state.days;
+    saveState();
   });
 
   daysInput.addEventListener('focus', () => daysInput.select());
@@ -345,21 +416,12 @@
     calculateAndRender();
   });
 
-  resetSplitBtn.addEventListener('click', () => {
-    state.ownerPct = SNAP_CENTER;
-    splitSlider.value = SNAP_CENTER;
-    if (!wasSnapped) {
-      triggerSnapFeedback();
+  // Guarantee state flush when iOS Safari suspends or closes the PWA
+  window.addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      saveState();
     }
-    wasSnapped = true;
-    calculateAndRender();
-  });
-
-  document.querySelectorAll('.input-wrapper').forEach((wrapper) => {
-    wrapper.addEventListener('click', (e) => {
-      const input = wrapper.querySelector('input');
-      if (input && e.target !== input) input.focus();
-    });
   });
 
   // Initialize
